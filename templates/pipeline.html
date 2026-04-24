@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium CI/CD Dashboard | Delivery App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --accent-primary: #6366f1;
+            --accent-secondary: #a855f7;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --pending: #64748b;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: radial-gradient(circle at top right, #1e1b4b, #0f172a);
+            color: #f8fafc;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 850px;
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+            letter-spacing: -1px;
+        }
+
+        .header p {
+            color: #94a3b8;
+            font-size: 1.25rem;
+            font-weight: 400;
+            margin-top: 10px;
+        }
+
+        .pipeline-board {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            position: relative;
+        }
+
+        /* Timeline connector line */
+        .pipeline-board::after {
+            content: '';
+            position: absolute;
+            left: 30px;
+            top: 20px;
+            bottom: 20px;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--success), var(--accent-primary), var(--pending));
+            z-index: 0;
+            opacity: 0.3;
+        }
+
+        .stage-item {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 24px 30px 24px 70px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+
+        .stage-item:hover {
+            transform: scale(1.02) translateX(10px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+
+        /* Status Dot */
+        .status-indicator {
+            position: absolute;
+            left: 21px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--pending);
+            box-shadow: 0 0 0 4px rgba(100, 116, 139, 0.1);
+            transition: all 0.4s ease;
+        }
+
+        .status-success .status-indicator {
+            background: var(--success);
+            box-shadow: 0 0 15px var(--success), 0 0 0 4px rgba(16, 185, 129, 0.2);
+        }
+
+        .status-running .status-indicator {
+            background: var(--accent-primary);
+            box-shadow: 0 0 15px var(--accent-primary), 0 0 0 4px rgba(99, 102, 241, 0.2);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .content {
+            flex-grow: 1;
+        }
+
+        .stage-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #f1f5f9;
+            margin-bottom: 4px;
+        }
+
+        .stage-desc {
+            font-size: 0.95rem;
+            color: #94a3b8;
+            max-width: 500px;
+            line-height: 1.5;
+        }
+
+        .meta {
+            text-align: right;
+            min-width: 120px;
+        }
+
+        .time {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--accent-secondary);
+            margin-bottom: 8px;
+            display: block;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .badge {
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .status-success .badge { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+        .status-running .badge { background: rgba(99, 102, 241, 0.15); color: var(--accent-primary); }
+        .status-pending .badge { background: rgba(100, 116, 139, 0.15); color: var(--pending); }
+
+        .footer {
+            margin-top: 60px;
+            text-align: center;
+        }
+
+        .btn {
+            text-decoration: none;
+            padding: 16px 32px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: #fff;
+            font-weight: 700;
+            border-radius: 100px;
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(99, 102, 241, 0.5);
+        }
+
+        .overall-status {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            font-weight: 600;
+            color: #c084fc;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 id="overall-title">Pipeline Architecture</h1>
+            <p>Intelligence Delivery Lifecycle Dashboard</p>
+        </div>
+
+        <div id="overall-status-banner" class="overall-status" style="display: none;"></div>
+
+        <div class="pipeline-board" id="stage-list">
+            <!-- Stages Inject Here -->
+        </div>
+
+        <div class="footer">
+            <a href="/" class="btn">Return to Logistics Forge</a>
+        </div>
+    </div>
+
+    <script>
+        async function updateDashboard() {
+            try {
+                const res = await fetch('/pipeline-status');
+                const data = await res.json();
+                
+                const stageList = document.getElementById('stage-list');
+                const banner = document.getElementById('overall-status-banner');
+                
+                banner.style.display = 'block';
+                banner.innerText = `Current Focus: ${data.overall_status}`;
+
+                stageList.innerHTML = "";
+
+                data.stages.forEach((stage, index) => {
+                    const statusClass = `status-${stage.status.toLowerCase()}`;
+                    const item = document.createElement('div');
+                    item.className = `stage-item ${statusClass}`;
+                    item.style.animationDelay = `${index * 0.1}s`;
+
+                    item.innerHTML = `
+                        <div class="status-indicator"></div>
+                        <div class="content">
+                            <div class="stage-name">${stage.name}</div>
+                            <div class="stage-desc">${stage.desc}</div>
+                        </div>
+                        <div class="meta">
+                            <span class="time">${stage.time}</span>
+                            <span class="badge">${stage.status}</span>
+                        </div>
+                    `;
+                    stageList.appendChild(item);
+                });
+            } catch (e) {
+                console.error("Dashboard Sync Failed", e);
+            }
+        }
+
+        updateDashboard();
+        setInterval(updateDashboard, 5000);
+    </script>
+</body>
+</html>
